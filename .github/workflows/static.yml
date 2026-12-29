@@ -1,0 +1,42 @@
+name: Deploy GIFT PARTY V6 to Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.zip'
+      - '.github/workflows/static.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Extract verified V6 website
+        run: |
+          unzip -q 'GIFT_PARTY_命運點名抽獎秀_V6_完整版.zip' -d _site
+          test -f _site/index.html
+          find _site -type f -name party.js -exec sed -i 's#https://gift-party-name-draw.alightpersimmon16.chatgpt.site#https://pop6310.github.io/gift-party-name-draw#g' {} +
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
